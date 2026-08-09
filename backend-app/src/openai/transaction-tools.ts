@@ -14,16 +14,12 @@ export const TRANSACTION_TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
             type: 'string',
             description: 'The OCC number of the transaction to refund, e.g. OCC-2026-0001',
           },
-          description: {
-            type: 'string',
-            description: 'Short description of why the refund is being made',
-          },
           refundReason: {
             type: 'string',
-            description: 'Reason for the refund',
+            description: 'The reason the user gave for requesting the refund',
           },
         },
-        required: ['occNo', 'description', 'refundReason'],
+        required: ['occNo', 'refundReason'],
       },
     },
   },

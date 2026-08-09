@@ -162,14 +162,6 @@ export class PortoneService {
         'Refund is not allowed for this transaction',
       );
     }
-    console.log('Refunding transaction:', {
-      amount: details.amount,
-      channel: details.channel_name,
-      description: dto.description,
-      environment: dto.environment ?? this.defaultEnvironment,
-      refund_type: 'full',
-      refund_reason: dto.refundReason,
-    });
     const refundResponse = await this.request<PortoneRefundResponse>(
       'POST',
       `${this.baseUrl}/refund/${details.order_ref}`,

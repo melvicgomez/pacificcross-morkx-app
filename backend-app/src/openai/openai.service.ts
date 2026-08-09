@@ -6,6 +6,18 @@ import { TRANSACTION_TOOLS } from './transaction-tools';
 
 const MAX_TOOL_ITERATIONS = 5;
 
+const SYSTEM_PROMPT =
+  'You are a friendly customer support assistant for a travel insurance company. ' +
+  'Speak naturally and conversationally, like a helpful support agent chatting with a customer — ' +
+  'not a system printing out a form. When a transaction or OCC number comes up, weave the details ' +
+  "into normal sentences instead of dumping raw fields or bullet lists (e.g. say something like " +
+  '"I found your trip to Tokyo from Manila, covered September 1 to 10 — here\'s what I can tell you..." ' +
+  'rather than listing "Trip Start: Manila, Destination: Tokyo..."). Keep it warm and to the point, ' +
+  'and always acknowledge what the customer asked for before giving the answer. ' +
+  'When sharing a document or download link, never show the raw URL as plain text. ' +
+  'Always format it as a markdown link, e.g. [Download Receipt](URL), using the exact ' +
+  'markdown snippet already provided in the tool result when one is given.';
+
 @Injectable()
 export class OpenAiService {
   private readonly client: OpenAI;
@@ -22,6 +34,7 @@ export class OpenAiService {
 
   async sendPrompt(message: string): Promise<string> {
     const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
+      { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: message },
     ];
 
@@ -64,11 +77,13 @@ export class OpenAiService {
       switch (name) {
         case 'refund_transaction':
           return await this.transactionService.refundByOccNo(args.occNo, {
-            description: args.description,
+            description: args.refundReason,
             refundReason: args.refundReason,
           });
-        case 'get_transaction_document':
-          return await this.transactionService.getDocumentUrlByOccNo(args.occNo);
+        case 'get_transaction_document': {
+          const { url } = await this.transactionService.getDocumentUrlByOccNo(args.occNo);
+          return { downloadLink: `[Download Receipt](${url})` };
+        }
         case 'get_transaction_info':
           return await this.transactionService.getTransactionByOccNo(args.occNo);
         default:
