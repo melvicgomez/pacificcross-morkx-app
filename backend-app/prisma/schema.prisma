@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Transaction {
+  transactionId   Int      @id @default(autoincrement()) @map("transaction_id")
+  occNo           String   @map("occ_no") @db.VarChar(100)
+  startTrip       String   @map("start_trip") @db.VarChar(50)
+  destinations    String   @db.VarChar(250)
+  endTrip         String   @map("end_trip") @db.VarChar(50)
+  coverageStart   DateTime @map("coverage_start") @db.Date
+  coverageEnd     DateTime @map("coverage_end") @db.Date
+  portoneOrderRef String   @map("portone_order_ref") @db.VarChar(100)
+  documentKey     String?  @map("document_key") @db.VarChar(255)
+
+  @@index([portoneOrderRef], map: "ix_transaction_portone_order_ref")
+  @@map("transaction")
+}
+
+model Refund {
+  portoneOrderRef String   @id @map("portone_order_ref") @db.VarChar(100)
+  amount          Decimal  @db.Decimal(12, 2)
+  refundDate      DateTime @map("refund_date") @db.Date
+
+  @@map("refund")
+}

@@ -1,0 +1,291 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsArray,
+  IsIn,
+  IsInt,
+  IsISO8601,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+
+class MerchantDetailsDto {
+  @ApiProperty({ example: 'Pacific Cross' })
+  @IsString()
+  @MaxLength(100)
+  name: string;
+
+  @ApiPropertyOptional({ example: 'https://pacificcross.com.ph' })
+  @IsOptional()
+  @IsString()
+  backUrl?: string;
+
+  @ApiPropertyOptional({ example: 'WELCOME10' })
+  @IsOptional()
+  @IsString()
+  promoCode?: string;
+
+  @ApiPropertyOptional({ example: 0, default: 0 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  promoDiscount?: number;
+
+  @ApiPropertyOptional({ example: 0, default: 0 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  shippingCharges?: number;
+}
+
+class BillingAddressDto {
+  @ApiPropertyOptional({ example: 'Manila' })
+  @IsOptional()
+  @IsString()
+  city?: string;
+
+  @ApiPropertyOptional({ example: 'PH' })
+  @IsOptional()
+  @IsString()
+  countryCode?: string;
+
+  @ApiPropertyOptional({ example: 'Philippines' })
+  @IsOptional()
+  @IsString()
+  countryName?: string;
+
+  @ApiPropertyOptional({ example: 'en' })
+  @IsOptional()
+  @IsString()
+  locale?: string;
+
+  @ApiPropertyOptional({ example: '123 Ayala Avenue' })
+  @IsOptional()
+  @IsString()
+  line1?: string;
+
+  @ApiPropertyOptional({ example: 'Unit 4B' })
+  @IsOptional()
+  @IsString()
+  line2?: string;
+
+  @ApiPropertyOptional({ example: '1226' })
+  @IsOptional()
+  @IsString()
+  postalCode?: string;
+
+  @ApiPropertyOptional({ example: 'Metro Manila' })
+  @IsOptional()
+  @IsString()
+  state?: string;
+}
+
+class BillingDetailsDto {
+  @ApiPropertyOptional({ example: 'Juan' })
+  @IsOptional()
+  @IsString()
+  billingName?: string;
+
+  @ApiPropertyOptional({ example: 'Dela Cruz' })
+  @IsOptional()
+  @IsString()
+  billingSurname?: string;
+
+  @ApiPropertyOptional({ example: 'juan.delacruz@example.com' })
+  @IsOptional()
+  @IsString()
+  billingEmail?: string;
+
+  @ApiPropertyOptional({ example: '+639171234567' })
+  @IsOptional()
+  @IsString()
+  billingPhone?: string;
+
+  @ApiPropertyOptional({ type: () => BillingAddressDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => BillingAddressDto)
+  billingAddress?: BillingAddressDto;
+}
+
+class ShippingAddressDto {
+  @ApiPropertyOptional({ example: 'Manila' })
+  @IsOptional()
+  @IsString()
+  city?: string;
+
+  @ApiPropertyOptional({ example: 'PH' })
+  @IsOptional()
+  @IsString()
+  countryCode?: string;
+
+  @ApiPropertyOptional({ example: 'Philippines' })
+  @IsOptional()
+  @IsString()
+  countryName?: string;
+
+  @ApiPropertyOptional({ example: 'en' })
+  @IsOptional()
+  @IsString()
+  locale?: string;
+
+  @ApiPropertyOptional({ example: '123 Ayala Avenue' })
+  @IsOptional()
+  @IsString()
+  line1?: string;
+
+  @ApiPropertyOptional({ example: 'Unit 4B' })
+  @IsOptional()
+  @IsString()
+  line2?: string;
+
+  @ApiPropertyOptional({ example: '1226' })
+  @IsOptional()
+  @IsString()
+  postalCode?: string;
+
+  @ApiPropertyOptional({ example: 'Metro Manila' })
+  @IsOptional()
+  @IsString()
+  state?: string;
+}
+
+class ShippingDetailsDto {
+  @ApiPropertyOptional({ example: 'Juan' })
+  @IsOptional()
+  @IsString()
+  shippingName?: string;
+
+  @ApiPropertyOptional({ example: 'Dela Cruz' })
+  @IsOptional()
+  @IsString()
+  shippingSurname?: string;
+
+  @ApiPropertyOptional({ example: 'juan.delacruz@example.com' })
+  @IsOptional()
+  @IsString()
+  shippingEmail?: string;
+
+  @ApiPropertyOptional({ example: '+639171234567' })
+  @IsOptional()
+  @IsString()
+  shippingPhone?: string;
+
+  @ApiPropertyOptional({ type: () => ShippingAddressDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ShippingAddressDto)
+  shippingAddress?: ShippingAddressDto;
+}
+
+class OrderItemDto {
+  @ApiProperty({ example: '1' })
+  @IsString()
+  id: string;
+
+  @ApiProperty({ example: 'Travel Insurance - Single Trip' })
+  @IsString()
+  name: string;
+
+  @ApiProperty({ example: 1500 })
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  price: number;
+
+  @ApiProperty({ example: 1 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  quantity: number;
+
+  @ApiPropertyOptional({ example: 'https://pacificcross.com.ph/images/travel-insurance.jpg' })
+  @IsOptional()
+  @IsString()
+  image?: string;
+}
+
+export class CreatePaymentLinkDto {
+  @ApiProperty({ example: 1500, description: 'Payment amount' })
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0.01)
+  amount: number;
+
+  @ApiProperty({ example: 'PHP' })
+  @IsString()
+  @MaxLength(10)
+  currency: string;
+
+  @ApiProperty({ example: 'PH' })
+  @IsString()
+  @MaxLength(2)
+  countryCode: string;
+
+  @ApiProperty({
+    example: 'ORDER-2026-0001',
+    description: 'Unique order reference generated by this system',
+  })
+  @IsString()
+  @MaxLength(100)
+  merchantOrderId: string;
+
+  @ApiProperty({ example: 'https://ph.pacificcross.com.ph/payment/success' })
+  @IsString()
+  successUrl: string;
+
+  @ApiProperty({ example: 'https://ph.pacificcross.com.ph/payment/failure' })
+  @IsString()
+  failureUrl: string;
+
+  @ApiPropertyOptional({ example: 'https://ph.pacificcross.com.ph/payment/pending' })
+  @IsOptional()
+  @IsString()
+  pendingUrl?: string;
+
+  @ApiPropertyOptional({ example: 'Travel insurance policy payment' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  description?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-31T23:59:59Z' })
+  @IsOptional()
+  @IsISO8601()
+  expiryDate?: string;
+
+  @ApiPropertyOptional({ enum: ['sandbox', 'live'], example: 'sandbox' })
+  @IsOptional()
+  @IsIn(['sandbox', 'live'])
+  environment?: 'sandbox' | 'live';
+
+  @ApiProperty({ type: () => MerchantDetailsDto })
+  @ValidateNested()
+  @Type(() => MerchantDetailsDto)
+  merchantDetails: MerchantDetailsDto;
+
+  @ApiPropertyOptional({ type: () => BillingDetailsDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => BillingDetailsDto)
+  billingDetails?: BillingDetailsDto;
+
+  @ApiPropertyOptional({ type: () => OrderItemDto, isArray: true })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => OrderItemDto)
+  orderDetails?: OrderItemDto[];
+
+  @ApiPropertyOptional({ type: () => ShippingDetailsDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ShippingDetailsDto)
+  shippingDetails?: ShippingDetailsDto;
+}
